@@ -33,7 +33,7 @@
     "@zxcvbn-ts/core": "4.3.0",
     "@zxcvbn-ts/language-common": "4.2.0",
     "@zxcvbn-ts/language-en": "4.1.2",
-    "hono": "4.13.19",
+    "hono": "4.13.23",
     "jose": "6.2.18",
     "nodemailer": "10.6.1",
     "pino": "10.4.0",
@@ -42,8 +42,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "tsx": "4.23.15",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   }
 }
