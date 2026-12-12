@@ -2,20 +2,29 @@
 
 `crm` is a client for the hl-crm-db REST API. It keeps the workspace schema in a file you can review and version (schema-as-code), moves records in and out as CSV, and covers everyday administration: keys, members, roles and the audit log. It only talks to the API over HTTP with your API key, so it can do exactly what that key can do and nothing more. Every rule is enforced by the server.
 
-The package lives in [`packages/cli`](../packages/cli). Its npm name will be `hl-crm-db` (the `crm` name is taken on npm) and it is MIT licensed, like the SDK. It is not published yet.
+The package lives in [`packages/cli`](../packages/cli). Its npm name will be `hl-crm-db` (the `crm` name is taken on npm) and it is MIT licensed, like the SDK. It is not on the npm registry yet: install it from tarballs you build.
 
-## Install from source
+## Install
 
-Needs Node 24 and pnpm.
+Needs Node 24 or newer. Building the tarballs also needs pnpm (see the README's Development section).
 
 ```sh
 git clone https://github.com/open-gtm/crm.git && cd crm
 pnpm install
-pnpm --filter @hl-crm-db/sdk build && pnpm --filter hl-crm-db build
-node packages/cli/dist/main.js --help
+pnpm pack:npm        # builds the SDK and the CLI and writes both tarballs to npm-packages/
 ```
 
-To have a `crm` command, link it globally (`cd packages/cli && pnpm link --global`) or add an alias: `alias crm="node $PWD/packages/cli/dist/main.js"`.
+Then install both tarballs in one command, in another project or globally. The CLI depends on `@hl-crm-db/sdk`, which npm can't fetch from the registry yet, so the SDK's tarball has to come with it:
+
+```sh
+npm install /path/to/crm/npm-packages/hl-crm-db-sdk-0.2.0.tgz /path/to/crm/npm-packages/hl-crm-db-0.2.0.tgz
+npx crm --help
+# or a global crm command: npm install --global <the same two tarballs>
+```
+
+The tarballs are made with pnpm, which replaces the CLI's `workspace:*` dependency on the SDK with its version; `npm pack` would not, so the packages refuse it. `pnpm test:npm-packages` installs fresh tarballs into an empty project and uses them, as a check before a release.
+
+To run the CLI straight from a checkout instead: `pnpm --filter @hl-crm-db/sdk build && pnpm --filter hl-crm-db build`, then `node packages/cli/dist/main.js --help`, or `alias crm="node $PWD/packages/cli/dist/main.js"`.
 
 ## Logging in
 
