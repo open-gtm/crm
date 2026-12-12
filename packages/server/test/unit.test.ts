@@ -19,16 +19,19 @@ describe("ids", () => {
   });
 
   it("keeps increasing within one millisecond and when the clock steps back, as valid version 7 UUIDs", () => {
-    const now = vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-12T12:00:00.000Z"));
+    // A minute ahead of the real clock, so IDs made earlier in this file are older than these.
+    const ms = Date.now() + 60_000;
+    const now = vi.spyOn(Date, "now").mockReturnValue(ms);
     try {
       const same = Array.from({ length: 1000 }, () => uuidv7());
-      now.mockReturnValue(Date.parse("2026-12-12T11:59:59.000Z"));
+      now.mockReturnValue(ms - 1000);
       const back = Array.from({ length: 10 }, () => uuidv7());
       const all = [...same, ...back];
       expect([...all].sort()).toEqual(all);
       expect(new Set(all).size).toBe(all.length);
       for (const u of all) expect(u).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-      expect(same[0]!.startsWith("01a26a1f-d200")).toBe(true);
+      const stamp = ms.toString(16).padStart(12, "0");
+      for (const u of all) expect(u.slice(0, 13)).toBe(`${stamp.slice(0, 8)}-${stamp.slice(8)}`);
     } finally {
       now.mockRestore();
     }
