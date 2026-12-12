@@ -2,9 +2,12 @@
   "name": "@hl-crm-db/sdk",
   "version": "0.2.0",
   "private": true,
+  "description": "Typed client for the hl-crm-db REST API (Node 24+ and browsers)",
+  "keywords": ["crm", "hl-crm-db", "api-client", "sdk"],
   "type": "module",
   "files": [
     "dist",
+    "README.md",
     "LICENSE"
   ],
   "license": "MIT",
@@ -25,10 +28,17 @@
       "default": "./dist/index.js"
     }
   },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "echo 'sdk: covered by server integration tests'"
+    "test": "echo 'sdk: covered by server integration tests'",
+    "prepack": "node ../../scripts/require-pnpm.mjs"
   },
   "devDependencies": {
     "@types/node": "26.6.6"

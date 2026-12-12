@@ -22,7 +22,9 @@
     "lint": "eslint .",
     "test": "pnpm -r test",
     "setup:env": "sh scripts/init-env.sh",
-    "check:licenses": "pnpm --filter @hl-crm-db/web check:licenses"
+    "check:licenses": "pnpm --filter @hl-crm-db/web check:licenses",
+    "pack:npm": "sh scripts/pack-npm.sh",
+    "test:npm-packages": "sh scripts/smoke-npm.sh"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
