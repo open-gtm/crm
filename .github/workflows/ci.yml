@@ -58,6 +58,8 @@ jobs:
         run: pnpm --filter @hl-crm-db/server exec vitest run --reporter=default --reporter=junit --outputFile.junit=../../reports/junit.xml
       - name: Test (CLI)
         run: pnpm --filter hl-crm-db test
+      - name: npm packages (SDK and CLI) install into an empty project and run
+        run: pnpm test:npm-packages
       - name: Test (web UI)
         run: pnpm --filter @hl-crm-db/web test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
