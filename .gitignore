@@ -4,6 +4,7 @@ dist/
 build/
 coverage/
 *.tsbuildinfo
+npm-packages/
 
 # Environment and secrets: never commit these
 .env

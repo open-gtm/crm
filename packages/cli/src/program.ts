@@ -23,7 +23,7 @@ export const collect = (value: string, previous: string[] = []) => [...previous,
 
 export function buildProgram(rt: Runtime, state: { ctx?: Context }): Command {
   const program = new Command("crm")
-    .description("Command-line client for hl-crm-db: schema-as-code, CSV import and export, and administration.\nDocs: docs/cli.md")
+    .description("Command-line client for hl-crm-db: schema-as-code, CSV import and export, and administration.\nDocs: https://github.com/open-gtm/crm/blob/main/docs/cli.md")
     .version(CLI_VERSION, "-V, --version")
     .option("--json", "machine-readable output: one JSON document (NDJSON for streams); errors as JSON on stderr")
     .option("--no-input", "never prompt; a confirmation that is needed and not given with --yes is an error")

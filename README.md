@@ -42,6 +42,9 @@ To pin a release once images are published, set `HLCRM_VERSION=0.2.0` in `.env`.
 
 **If something goes wrong:** `docker compose ps` shows what is running, and `docker compose logs api` (or `migrate`, `mcp`, `worker`, `postgres`) shows why something isn't. Compose publishes ports 8787 (API and web UI), 8788 (MCP) and 5433 (Postgres) on your own machine only; if another program already uses one, either stop it or change the number before the colon in that `ports:` line of `docker-compose.yml` (and `PUBLIC_URL` in `.env` to match for 8787). `.env` is read once when Postgres first starts: to start over from nothing, run `docker compose down -v` (this deletes the database) and `sh scripts/init-env.sh` after deleting `.env`.
 
+- **`migrate` fails with `password authentication failed for user "hlcrm_migrator"`**, and `docker compose logs postgres` shows `10-init-roles.sh: Is a directory`: Docker can't see the folder you cloned into, so it mounted an empty directory in place of `deploy/postgres/init-roles.sh` and the database roles were never created. Docker Desktop shares only the folders listed under Settings → Resources → File sharing, and Colima shares only your home folder by default. Move the checkout into a shared folder (or share its folder), then run `docker compose down -v` (the database was set up without its roles, so it has to go) and `docker compose up -d --build` again.
+- **Every checkout uses the same Compose project, `hl-crm-db`**, so its containers and its database volume. A second checkout on the same machine starts the first one's database, which its `.env` passwords don't open. To run two side by side, give the second its own project name and ports: set `COMPOSE_PROJECT_NAME` in its `.env` (for example `COMPOSE_PROJECT_NAME=hl-crm-db-2`) and change the published ports as above.
+
 ### Upgrading
 
 Back up first, then update the code and start again. Starting runs any new database migrations before the API comes up, and they are one-way.
@@ -88,6 +91,8 @@ In `claude_desktop_config.json`:
 }
 ```
 
+`hl-crm-db:local` is the image the quick start builds, and `hl-crm-db_default` is the Compose project's network (`<COMPOSE_PROJECT_NAME>_default` if you changed the project name). Once a release image is published, use `ghcr.io/open-gtm/crm:<version>` instead.
+
 To add it to claude.ai, ChatGPT or Cursor as a remote connector, turn on OAuth for MCP (`MCP_PUBLIC_URL`, with `PUBLIC_URL` and `MCP_SERVICE_SECRET`): you then paste `<MCP_PUBLIC_URL>/mcp/ops` into the client, sign in and approve. See [`docs/mcp/oauth.md`](docs/mcp/oauth.md); it hasn't been tried with those clients yet. API keys keep working for clients that take a header.
 
 The tools are documented in [`docs/mcp/`](docs/mcp/README.md).
@@ -108,7 +113,7 @@ curl -s -X POST localhost:8787/v1/objects/contact/records/upsert -H "Authorizati
 
 curl -s -X POST localhost:8787/v1/objects/contact/records/batch -H "Authorization: Bearer $KEY" \
   -H "Content-Type: application/json" \
-  -d '{"records": [{"first_name": "Jane", "email": "jane@acme.com", "account": "acct_…"}]}'
+  -d '{"records": [{"first_name": "Sam", "email": "sam@acme.com", "account": "acct_…"}]}'   # the ID the first request returned
 
 curl -s -X POST localhost:8787/v1/query -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"object": "contact", "where": {"path": ["account", "domain"], "op": "eq", "value": "acme.com"}}'
@@ -120,6 +125,8 @@ curl -s -X POST localhost:8787/v1/aggregate -H "Authorization: Bearer $KEY" -H "
 # A table: two sort fields, a count, chosen columns and the account's name inline
 curl -s "localhost:8787/v1/objects/deal/records?sort=-amount,name&count=true&fields=name,amount,stage&include=account" -H "Authorization: Bearer $KEY"
 ```
+
+From TypeScript or JavaScript, the MIT-licensed SDK ([`packages/sdk`](packages/sdk/README.md)) wraps these calls with types; build its npm tarball with `pnpm pack:npm`.
 
 The OpenAPI document is at `GET /v1/openapi.json` (send a key like any other request). It is generated from the code and includes your workspace's own objects, with a response schema for every route, so a typed client can be generated from it. Conventions:
 
@@ -140,7 +147,7 @@ The API serves a web app at `PUBLIC_URL` (the Docker image includes it): lists w
 
 ## Use it from the command line
 
-The `crm` CLI keeps the workspace schema in a file you review and apply (`crm schema pull`, `plan`, `apply`), imports and exports CSV, and manages keys, members and roles. It isn't on npm yet: build it from source. See [`docs/cli.md`](docs/cli.md).
+The `crm` CLI keeps the workspace schema in a file you review and apply (`crm schema pull`, `plan`, `apply`), imports and exports CSV, and manages keys, members and roles. It isn't on the npm registry yet: `pnpm pack:npm` builds npm tarballs of it and of the SDK that you can install in another project. See [`docs/cli.md`](docs/cli.md#install).
 
 ## Use it beside the CRM you already have
 
