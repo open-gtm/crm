@@ -3,14 +3,37 @@ import { randomBytes } from "node:crypto";
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford base32
 const DECODE = new Map([...ALPHABET].map((c, i) => [c, i]));
 
-/** Generates a UUIDv7 (RFC 9562): 48-bit millisecond timestamp, then random bits. */
+const RAND_BITS = 74n; // rand_a (12 bits) and rand_b (62 bits)
+const RAND_LIMIT = 1n << RAND_BITS;
+let lastMs = -1n;
+let lastRand = 0n;
+
+const random74 = () => BigInt(`0x${randomBytes(10).toString("hex")}`) & (RAND_LIMIT - 1n);
+
+/**
+ * Generates a UUIDv7 (RFC 9562): 48-bit millisecond timestamp, then 74 random bits. IDs from this process
+ * always increase (RFC 9562 §6.2, method 3): within one millisecond, or if the clock steps back, the random
+ * part grows by a random step instead of being drawn afresh. Rows created in one transaction, which share
+ * `now()`, therefore sort by ID in the order they were made, which is what keeps a webhook endpoint's
+ * deliveries in event order.
+ */
 export function uuidv7(): string {
-  const bytes = randomBytes(16);
-  const ms = BigInt(Date.now());
-  for (let i = 0; i < 6; i++) bytes[i] = Number((ms >> BigInt(8 * (5 - i))) & 0xffn);
-  bytes[6] = (bytes[6]! & 0x0f) | 0x70;
-  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
-  const hex = bytes.toString("hex");
+  let ms = BigInt(Date.now());
+  let rand: bigint;
+  if (ms > lastMs) {
+    rand = random74();
+  } else {
+    ms = lastMs;
+    rand = lastRand + 1n + BigInt(randomBytes(4).readUInt32BE());
+    if (rand >= RAND_LIMIT) {
+      ms += 1n;
+      rand = random74();
+    }
+  }
+  lastMs = ms;
+  lastRand = rand;
+  const value = (ms << 80n) | (0x7n << 76n) | ((rand >> 62n) << 64n) | (0x2n << 62n) | (rand & ((1n << 62n) - 1n));
+  const hex = value.toString(16).padStart(32, "0");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
