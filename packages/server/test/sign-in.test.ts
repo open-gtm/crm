@@ -455,6 +455,8 @@ describe("email code and link", () => {
     const saved = LIMITS.globalEmail.max;
     LIMITS.globalEmail.max = 0;
     try {
+      // The requests above send their emails after they answer: let those finish, so they aren't counted as this one's.
+      await settleSignInTasks();
       const before = mail.sent.length;
       expect((await new Browser().request("POST", "/auth/email", { body: { email: m.email } })).status).toBe(202);
       await settleSignInTasks();
