@@ -61,6 +61,32 @@ Keep your `.env` (it holds `HLCRM_MASTER_KEY`, which the database backup does no
 
 Compose binds every port to 127.0.0.1, and terminating TLS in front of the API and MCP ports is your job. If a reverse proxy sits in front of the API, set `TRUST_PROXY=true` so failed-login limits use the real client address, and only then. Back up Postgres and the audit anchors, and keep a copy of `HLCRM_MASTER_KEY` outside the database backups: without it, restricted fields can't be decrypted ([`docs/backup-restore.md`](docs/backup-restore.md)). The software enforces workspace isolation, roles and permissions, scoped keys, field encryption and a tamper-evident audit log. Running it securely (hosts, network, backups, access, monitoring) is your responsibility, and the software itself makes no compliance claims such as "SOC 2 compliant".
 
+## Install the SDK and CLI in another project
+
+To work with a running hl-crm-db from another codebase, install the TypeScript SDK (`@hl-crm-db/sdk`) and the `crm` command-line tool (npm package `hl-crm-db`). Neither is on the npm registry yet, so build them from this checkout as npm tarballs. Needs Node 24 or newer, and pnpm to build (see [Development](#development)).
+
+```sh
+# In this checkout: builds both packages and writes their tarballs to npm-packages/
+pnpm install
+pnpm pack:npm
+
+# In the other project: install both tarballs in one command (the CLI depends on the SDK)
+npm install /path/to/crm/npm-packages/hl-crm-db-sdk-0.2.0.tgz /path/to/crm/npm-packages/hl-crm-db-0.2.0.tgz
+npx crm auth login --url http://localhost:8787   # paste the admin key from bootstrap
+npx crm doctor
+```
+
+```ts
+import { HlCrmClient } from "@hl-crm-db/sdk";
+const crm = new HlCrmClient({ baseUrl: "http://localhost:8787", apiKey: process.env.HLCRM_API_KEY! });
+const contacts = await crm.query({ object: "contact", limit: 10 });
+```
+
+- The file names carry the version in `packages/sdk/package.json` and `packages/cli/package.json`; `pnpm pack:npm` prints the exact `npm install` command.
+- Install both tarballs together, also when updating: installed alone, the CLI would look for the SDK on the npm registry and fail.
+- Build the tarballs with `pnpm pack:npm`, never `npm pack`: only pnpm turns the CLI's `workspace:*` dependency on the SDK into a version.
+- Outside localhost, the SDK and the CLI need `https://`. See the [SDK README](packages/sdk/README.md) for its errors and options, and [`docs/cli.md`](docs/cli.md) for every CLI command, CI use and where the CLI keeps its config.
+
 ## Use it from Claude
 
 ### Claude Code
@@ -126,7 +152,7 @@ curl -s -X POST localhost:8787/v1/aggregate -H "Authorization: Bearer $KEY" -H "
 curl -s "localhost:8787/v1/objects/deal/records?sort=-amount,name&count=true&fields=name,amount,stage&include=account" -H "Authorization: Bearer $KEY"
 ```
 
-From TypeScript or JavaScript, the MIT-licensed SDK ([`packages/sdk`](packages/sdk/README.md)) wraps these calls with types; build its npm tarball with `pnpm pack:npm`.
+From TypeScript or JavaScript, the MIT-licensed SDK ([`packages/sdk`](packages/sdk/README.md)) wraps these calls with types: see [Install the SDK and CLI in another project](#install-the-sdk-and-cli-in-another-project).
 
 The OpenAPI document is at `GET /v1/openapi.json` (send a key like any other request). It is generated from the code and includes your workspace's own objects, with a response schema for every route, so a typed client can be generated from it. Conventions:
 
@@ -147,7 +173,7 @@ The API serves a web app at `PUBLIC_URL` (the Docker image includes it): lists w
 
 ## Use it from the command line
 
-The `crm` CLI keeps the workspace schema in a file you review and apply (`crm schema pull`, `plan`, `apply`), imports and exports CSV, and manages keys, members and roles. It isn't on the npm registry yet: `pnpm pack:npm` builds npm tarballs of it and of the SDK that you can install in another project. See [`docs/cli.md`](docs/cli.md#install).
+The `crm` CLI keeps the workspace schema in a file you review and apply (`crm schema pull`, `plan`, `apply`), imports and exports CSV, and manages keys, members and roles. It isn't on the npm registry yet: see [Install the SDK and CLI in another project](#install-the-sdk-and-cli-in-another-project), and [`docs/cli.md`](docs/cli.md) for every command.
 
 ## Use it beside the CRM you already have
 
