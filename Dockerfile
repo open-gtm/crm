@@ -20,7 +20,7 @@ RUN pnpm --filter @hl-crm-db/web build && cp -r packages/web/dist /web \
 RUN mkdir -p /out/data/blobs
 
 # Runtime: distroless (no shell, no package manager, no npm), running as a non-root user.
-FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:a84242e747fbb5aaaa0180c273b6f7130ca34b3300082192ef58eea96089eb3c
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:98f3e55809fbef854a14bbcfc7a83e70906ff818643b60ff1c997a1c9ff49ac9
 LABEL org.opencontainers.image.title="hl-crm-db" \
       org.opencontainers.image.description="Open-source headless CRM backend: REST API, web UI, MCP servers and worker" \
       org.opencontainers.image.source="https://github.com/open-gtm/crm" \
