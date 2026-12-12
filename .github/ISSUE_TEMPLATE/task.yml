@@ -1,0 +1,30 @@
+name: Task
+description: A unit of work with a testable outcome. Agents and people both work from these.
+labels: ["needs-triage"]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: What is true when this is done, from the point of view of whoever uses it.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: A checklist. Each line should be something a test or a command can show.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Out of scope
+      description: What this deliberately leaves alone.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Links to the roadmap item, the decision record, the docs and the code this touches.

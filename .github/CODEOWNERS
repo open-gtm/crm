@@ -1,0 +1,28 @@
+# Paths where a pull request needs the owner's review before it merges.
+# The same list is in CLAUDE.md under "What needs a person"; keep the two in step.
+
+/packages/server/migrations/         @itisALLAN
+/packages/server/src/auth/           @itisALLAN
+/packages/server/src/oauth/          @itisALLAN
+/packages/server/src/db/             @itisALLAN
+/packages/server/src/core/encryption.ts  @itisALLAN
+/packages/server/src/core/access.ts      @itisALLAN
+/packages/server/src/core/disposal.ts    @itisALLAN
+/packages/server/src/core/erasure.ts     @itisALLAN
+
+/.github/                @itisALLAN
+/Dockerfile              @itisALLAN
+/docker-compose*.yml     @itisALLAN
+/deploy/                 @itisALLAN
+/.semgrep.yml            @itisALLAN
+/.gitleaks.toml          @itisALLAN
+/.gitleaksignore         @itisALLAN
+/osv-scanner.toml        @itisALLAN
+
+/LICENSE                 @itisALLAN
+/CLA.md                  @itisALLAN
+/SECURITY.md             @itisALLAN
+/CLAUDE.md               @itisALLAN
+/docs/security/          @itisALLAN
+/docs/compliance/        @itisALLAN
+/docs/decisions/         @itisALLAN
