@@ -33,7 +33,7 @@
     "@zxcvbn-ts/core": "4.3.0",
     "@zxcvbn-ts/language-common": "4.2.0",
     "@zxcvbn-ts/language-en": "4.1.2",
-    "hono": "4.13.19",
+    "hono": "5.0.1",
     "jose": "6.3.1",
     "nodemailer": "10.6.6",
     "pino": "10.4.0",
