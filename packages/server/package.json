@@ -38,11 +38,11 @@
     "nodemailer": "10.6.6",
     "pino": "10.4.0",
     "postgres": "4.3.0",
-    "re2js": "2.10.0",
+    "re2js": "2.11.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "tsx": "4.23.15",
     "vitest": "5.1.2"
   }
