@@ -28,22 +28,22 @@
   },
   "dependencies": {
     "@hl-crm-db/sdk": "workspace:*",
-    "@hono/node-server": "2.1.11",
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@hono/node-server": "2.1.13",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@zxcvbn-ts/core": "4.3.0",
     "@zxcvbn-ts/language-common": "4.2.0",
     "@zxcvbn-ts/language-en": "4.1.2",
     "hono": "4.13.19",
     "jose": "6.3.1",
-    "nodemailer": "10.6.6",
+    "nodemailer": "10.6.7",
     "pino": "10.4.0",
     "postgres": "4.3.0",
-    "re2js": "2.10.0",
+    "re2js": "2.11.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
-    "tsx": "4.23.15",
+    "@types/node": "26.6.12",
+    "tsx": "4.23.16",
     "vitest": "5.1.2"
   }
 }
